@@ -13,6 +13,7 @@ using static PopupBase;
 using PolyMod.Managers;
 using PolyMod;
 using System.Reflection;
+// using static ScreenBase_UI2;
 
 namespace PolytopiaArchipelagoMW;
 
@@ -47,7 +48,7 @@ public static class APUI
 
     [HarmonyPostfix]
     [HarmonyPatch(typeof(StartScreen_UI2), nameof(StartScreen_UI2.RunLayout))]
-    private static void StartScreen_UI2_RunLayout(StartScreen_UI2 __instance, ScreenBase_UI2.ScreenSize screenSize)
+    private static void StartScreen_UI2_RunLayout(StartScreen_UI2 __instance, ScreenSize screenSize)
     {
         if(archipelagoModButton == null)
         {
@@ -123,10 +124,11 @@ public static class APUI
 
     // copied from https://github.com/PolyModdingTeam/PolyMod/blob/main/src/Managers/Visual.cs
     // why is there so many internal methods T_T
+    private const int BASIC_POPUP_LEGACY_ID = 27;
     internal static BasicPopupLegacy GetBasicPopupLegacy()
 	{
 		WhatsNewPopup whatsNewPopup = PopupManager.GetWhatsNewPopup();
-		BasicPopupLegacy original = PopupManager.instance.popupPrefabs[29].Cast<BasicPopupLegacy>();
+		BasicPopupLegacy original = PopupManager.instance.popupPrefabs[BASIC_POPUP_LEGACY_ID].Cast<BasicPopupLegacy>();
 		BasicPopupLegacy basicPopupLegacy = UnityEngine.Object.Instantiate(original, PopupManager.instance.transform);
 		basicPopupLegacy.buttonContainer = GameObject.Instantiate(whatsNewPopup.buttonContainer, basicPopupLegacy.transform);
 		basicPopupLegacy.popupId = "basicPopupLegacy";

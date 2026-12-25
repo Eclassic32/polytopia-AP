@@ -53,7 +53,7 @@ public static class GameUIPatches
     {
         logger.LogInfo($"TribePickerScreen_UI2.Init called");
         var backButton = __instance.backButton;
-        backButton.ClearCallbacks();
+        // backButton.ClearCallbacks();
         backButton.OnClickedSignal.Add(DelegateSupport.ConvertDelegate<Il2CppSystem.Action>(JumpToMain));
     }
 

@@ -6,6 +6,7 @@ using UnityEngine;
 using Il2CppInterop.Runtime.InteropTypes;
 using Il2CppSystem.Collections.Generic;
 using Archipelago.MultiClient.Net.Enums;
+// using static ScreenBase_UI2;
 
 namespace PolytopiaArchipelagoMW;
 public static class Main
@@ -24,7 +25,7 @@ public static class Main
     // Pick Your Tribe - Hiding not playable tribes in Archipelago
     [HarmonyPostfix]
     [HarmonyPatch(typeof(TribePickerScreen_UI2), nameof(TribePickerScreen_UI2.RunLayout))]
-    private static void TribePickerScreen_UI2_RunLayout_Postfix(TribePickerScreen_UI2 __instance, ScreenBase_UI2.ScreenSize screenSize)
+    private static void TribePickerScreen_UI2_RunLayout_Postfix(TribePickerScreen_UI2 __instance, ScreenSize screenSize)
     {
         if (!Archipelago.IsConnected) { return; }
         logger.LogInfo($"TribePickerScreen_UI2.RunLayout called");
