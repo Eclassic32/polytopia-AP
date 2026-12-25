@@ -92,24 +92,29 @@ public static class Main
     private static void SelectTribePopup_ShowV2_Postfix(SelectTribePopup __instance, Vector2 origin)
         => SelectTribePopup_HideDisableBtn(__instance, origin);
 
+    private static GameState? gameState;
 
     // Game Over Screen - Logging Final Score and Winner
     [HarmonyPostfix]
-    [HarmonyPatch(typeof(EndMatchCommand), nameof(EndMatchCommand.Execute))]
-    private static void EndMatchCommand_Execute_Postfix(EndMatchCommand __instance, GameState state)
+    [HarmonyPatch(typeof(GameManager), nameof(GameManager.MatchEnded))]
+    private static void GameManager_MatchEnded_Postfix(bool localPlayerIsWinner, ScoreDetails scoreDetails, uint winnerId)
     {
-        PlayerState player = state.GetFirstHumanPlayer();
-        // state.TryGetWinner(out PlayerState winner);
+        logger.LogInfo("GameManager.MatchEnded called.");
+        if (gameState == null) {
+            logger.LogWarning("GameState is not found");
+            return; 
+        }
+        
+        PlayerState player = gameState.GetFirstHumanPlayer();
+        int totalScore = scoreDetails.totalScore;
+        int totalScoreBonus = scoreDetails.TotalScoreIncludingBonus;
+        
+        logger.LogInfo($"↪ Total Score (Raw): {totalScore}");
+        logger.LogInfo($"↪ Total Score with Bonus: {totalScoreBonus}");
 
-        uint finalScore = player.score;
-        logger.LogInfo("EndMatchCommand.Execute called.");
-        logger.LogInfo($"↪ Final Score: {finalScore}");
-
-        int score_K = (int)finalScore/1000; 
-        Archipelago.SendScoreLocation(player.tribe, score_K, true);
+        int score_K = totalScoreBonus/1000; 
+        Archipelago.SendScoreLocation(player.tribe, score_K, localPlayerIsWinner);
     }
-
-    private static GameState? gameState;
 
     [HarmonyPostfix]
     [HarmonyPatch(typeof(GameManager), nameof(GameManager.OnLevelLoaded))]
