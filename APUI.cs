@@ -59,8 +59,10 @@ public static class APUI
         archipelagoModButton.outline.gameObject.SetActive(false);
         archipelagoModButton.bg.color = Color.white;
         archipelagoModButton.Text = Localization.Get("apmw.hub.btn");
-		float num = 50f;
-		archipelagoModButton.SetPosition(screenSize.safeRect.Left + (num * 2.5f), screenSize.safeRect.Top - num);
+		float MARGIN = 50f;
+        float titleDrop = archipelagoModButton.titleTextField == null ? 0f
+            : (archipelagoModButton.titleTextField.GetHeight() + 10f) / 2f;
+		archipelagoModButton.SetPosition(screenSize.safeRect.Left + (MARGIN * 2.5f), screenSize.safeRect.Top - MARGIN - titleDrop);
     }
 
     internal static void ShowArchipelagoHub()
