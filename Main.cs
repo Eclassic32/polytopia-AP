@@ -6,6 +6,7 @@ using UnityEngine;
 using Il2CppInterop.Runtime.InteropTypes;
 using Il2CppSystem.Collections.Generic;
 using Archipelago.MultiClient.Net.Enums;
+// using static ScreenBase_UI2;
 
 namespace PolytopiaArchipelagoMW;
 public static class Main
@@ -24,7 +25,7 @@ public static class Main
     // Pick Your Tribe - Hiding not playable tribes in Archipelago
     [HarmonyPostfix]
     [HarmonyPatch(typeof(TribePickerScreen_UI2), nameof(TribePickerScreen_UI2.RunLayout))]
-    private static void TribePickerScreen_UI2_RunLayout_Postfix(TribePickerScreen_UI2 __instance, ScreenBase_UI2.ScreenSize screenSize)
+    private static void TribePickerScreen_UI2_RunLayout_Postfix(TribePickerScreen_UI2 __instance, ScreenSize screenSize)
     {
         if (!Archipelago.IsConnected) { return; }
         logger.LogInfo($"TribePickerScreen_UI2.RunLayout called");
@@ -91,24 +92,29 @@ public static class Main
     private static void SelectTribePopup_ShowV2_Postfix(SelectTribePopup __instance, Vector2 origin)
         => SelectTribePopup_HideDisableBtn(__instance, origin);
 
+    private static GameState? gameState;
 
     // Game Over Screen - Logging Final Score and Winner
     [HarmonyPostfix]
-    [HarmonyPatch(typeof(EndMatchCommand), nameof(EndMatchCommand.Execute))]
-    private static void EndMatchCommand_Execute_Postfix(EndMatchCommand __instance, GameState state)
+    [HarmonyPatch(typeof(GameManager), nameof(GameManager.MatchEnded))]
+    private static void GameManager_MatchEnded_Postfix(bool localPlayerIsWinner, ScoreDetails scoreDetails, uint winnerId)
     {
-        PlayerState player = state.GetFirstHumanPlayer();
-        // state.TryGetWinner(out PlayerState winner);
+        logger.LogInfo("GameManager.MatchEnded called.");
+        if (gameState == null) {
+            logger.LogWarning("GameState is not found");
+            return; 
+        }
+        
+        PlayerState player = gameState.GetFirstHumanPlayer();
+        int totalScore = scoreDetails.totalScore;
+        int totalScoreBonus = scoreDetails.TotalScoreIncludingBonus;
+        
+        logger.LogInfo($"↪ Total Score (Raw): {totalScore}");
+        logger.LogInfo($"↪ Total Score with Bonus: {totalScoreBonus}");
 
-        uint finalScore = player.score;
-        logger.LogInfo("EndMatchCommand.Execute called.");
-        logger.LogInfo($"↪ Final Score: {finalScore}");
-
-        int score_K = (int)finalScore/1000; 
-        Archipelago.SendScoreLocation(player.tribe, score_K, true);
+        int score_K = totalScoreBonus/1000; 
+        Archipelago.SendScoreLocation(player.tribe, score_K, localPlayerIsWinner);
     }
-
-    private static GameState? gameState;
 
     [HarmonyPostfix]
     [HarmonyPatch(typeof(GameManager), nameof(GameManager.OnLevelLoaded))]
